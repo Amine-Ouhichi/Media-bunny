@@ -1,0 +1,126 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem;
+  font-family: sans-serif;
+  width: 100%;
+}
+
+.main-container {
+  width: 100%;
+  max-width: 900px;
+  text-align: center;
+}
+
+h1 { font-size: 1.875rem; font-weight: bold; color: #a855f7; }
+p { margin: 0.5rem 0; }
+hr { width: 100%; max-width: 24rem; margin: 1rem auto; border-color: #d1d5db; }
+.file-name { font-size: 0.75rem; opacity: 0.6; }
+.error { color: #ef4444; }
+.warning { color: #f59e0b; }
+.loading { animation: pulse 1.5s infinite; }
+
+@keyframes pulse {
+  50% { opacity: 0.5; }
+}
+
+.file-selection button {
+  background-color: #e5e7eb;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.file-selection button:hover { background-color: #d1d5db; }
+
+.player-container {
+  position: relative;
+  background-color: #000;
+  border-radius: 0.75rem;
+  width: 100%;
+  overflow: hidden;
+  user-select: none;
+}
+
+canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.controls {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  height: 2.5rem;
+  background-color: rgba(40, 40, 40, 0.7);
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  gap: 0.5rem;
+  color: white;
+  transition: opacity 0.3s;
+}
+
+.player-container:not(:hover) .controls {
+  opacity: 0;
+}
+
+.control-button {
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white; /* This will be inherited by the SVG's 'currentColor' fill */
+}
+
+/* === THE CSS FIX: Target 'svg' instead of 'img' === */
+.control-button svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  /* The 'filter: invert(1)' is no longer needed as 'currentColor' handles the white color */
+  transition: transform 0.2s;
+}
+.control-button:hover svg {
+  transform: scale(1.1);
+}
+
+.time-display {
+  font-family: monospace;
+  font-size: 0.875rem;
+  width: 4rem;
+  text-align: center;
+}
+
+.progress-bar-container, .volume-bar-container {
+  height: 0.5rem;
+  background-color: rgba(100, 100, 100, 0.75);
+  border-radius: 9999px;
+  cursor: pointer;
+  position: relative;
+  touch-action: none;
+}
+.progress-bar-container { flex-grow: 1; }
+.volume-bar-container { width: 4rem; }
+
+.progress-bar, .volume-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background-color: #e5e7eb;
+  border-radius: 9999px;
+}
+.progress-bar-container:hover .progress-bar,
+.volume-bar-container:hover .volume-bar {
+  background-color: white;
+}
+
+.volume-controls { display: flex; align-items: center; gap: 0.25rem; }

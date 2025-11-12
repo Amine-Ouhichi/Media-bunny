@@ -1,0 +1,66 @@
+<div class="main-container">
+  <h1>Media player example</h1>
+  <p>Select or drop a media file, and a custom, Mediabunny-powered player will appear.</p>
+  
+  <div class="file-selection">
+    <input 
+      type="file" 
+      (change)="onFileSelected($event)" 
+      #fileInput 
+      style="display: none;"
+      accept="video/*"
+    >
+    <button (click)="fileInput.click()">Select local file</button>
+  </div>
+  
+  <p class="file-name" *ngIf="fileName">{{ fileName }}</p>
+  <hr *ngIf="fileName || isLoading">
+
+  <p class="error" *ngIf="error">{{ error }}</p>
+  <p class="warning" *ngIf="warning">{{ warning }}</p>
+  <p class="loading" *ngIf="isLoading">Loading...</p>
+
+  <div #playerContainer class="player-container" [hidden]="!isReadyToPlay">
+    <canvas #canvasElement></canvas>
+
+    <div class="controls">
+      <button class="control-button" (click)="togglePlay()">
+        <svg *ngIf="!isPlaying" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" alt="Play">
+          <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.647c1.295.742 1.295 2.545 0 3.286L7.279 20.99c-1.25.72-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+        </svg>
+        <svg *ngIf="isPlaying" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" alt="Pause">
+          <path fill-rule="evenodd" d="M6.75 5.25a.75.75 0 00-.75.75v12c0 .414.336.75.75.75h2.25a.75.75 0 00.75-.75v-12a.75.75 0 00-.75-.75H6.75zm8.25 0a.75.75 0 00-.75.75v12c0 .414.336.75.75.75h2.25a.75.75 0 00.75-.75v-12a.75.75 0 00-.75-.75H15z" clip-rule="evenodd" />
+        </svg>
+      </button>
+      
+      <div class="volume-controls">
+        <button class="control-button" (click)="toggleMute()">
+          <svg *ngIf="isMuted || volume === 0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.66 1.905H6.44l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM18.584 12c0-1.838-1.04-3.534-2.584-4.484.537.488 1.026 1.026 1.445 1.622a.75.75 0 01-1.214.884l-.131-.182a4.5 4.5 0 00-4.04-2.228.75.75 0 010-1.5A5.996 5.996 0 0118.583 12zM15 12a3 3 0 01-3 3 .75.75 0 010-1.5 1.5 1.5 0 001.5-1.5.75.75 0 011.5 0zM18.94 6.11a.75.75 0 111.214-.884 11.248 11.248 0 012.846 6.774.75.75 0 01-1.498.068 9.748 9.748 0 00-2.493-5.892zM21.803 9.48a.75.75 0 01-.225 1.036 7.487 7.487 0 01-1.43 1.12 7.49 7.49 0 01-1.43-1.12.75.75 0 111.01-1.111 5.99 5.99 0 011.075.836 6 6 0 011.075-.836.75.75 0 011.225.075z" />
+          </svg>
+          <svg *ngIf="!isMuted && volume > 0 && volume <= 0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.66 1.905H6.44l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM16.5 12a2.25 2.25 0 00-2.25-2.25v4.5a2.25 2.25 0 002.25-2.25z" />
+          </svg>
+          <svg *ngIf="!isMuted && volume > 0.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13.5 4.06c0-1.336-1.616-2.005-2.56-1.06l-4.5 4.5H4.508c-1.141 0-2.318.664-2.66 1.905A9.76 9.76 0 001.5 12c0 .898.121 1.768.35 2.595.341 1.24 1.518 1.905 2.66 1.905H6.44l4.5 4.5c.944.945 2.56.276 2.56-1.06V4.06zM16.5 12a2.25 2.25 0 00-2.25-2.25v4.5a2.25 2.25 0 002.25-2.25zm4.323 4.032a.75.75 0 00-1.06-1.06l-1.122 1.122a3.75 3.75 0 00-5.303-5.304l-1.122 1.122a.75.75 0 00-1.06-1.061l1.122-1.122a5.25 5.25 0 017.424 7.424l-1.122-1.122z" />
+          </svg>
+        </button>
+        <div #volumeBarContainer class="volume-bar-container" (pointerdown)="updateVolume($event)">
+          <div class="volume-bar" [style.width.%]="isMuted ? 0 : volume * 100"></div>
+        </div>
+      </div>
+
+      <span class="time-display">{{ formatTime(currentTime) }}</span>
+      <div #progressBarContainer class="progress-bar-container" (pointerdown)="onProgressPointerDown($event)">
+        <div class="progress-bar" [style.width.%]="totalDuration > 0 ? (currentTime / totalDuration) * 100 : 0"></div>
+      </div>
+      <span class="time-display">{{ formatTime(totalDuration) }}</span>
+      
+      <button class="control-button" (click)="toggleFullscreen()">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" alt="Fullscreen">
+          <path fill-rule="evenodd" d="M15 3.75a.75.75 0 01.75.75v4.5a.75.75 0 01-1.5 0V5.56l-3.47 3.47a.75.75 0 01-1.06-1.06L13.19 4.5h-2.44a.75.75 0 010-1.5h4.5zm-6.75 12a.75.75 0 01.75-.75h2.44l-3.47-3.47a.75.75 0 011.06-1.06L12.44 14v-2.44a.75.75 0 011.5 0v4.5a.75.75 0 01-.75.75h-4.5a.75.75 0 01-.75-.75z" clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
